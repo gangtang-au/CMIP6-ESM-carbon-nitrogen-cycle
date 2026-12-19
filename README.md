@@ -107,7 +107,7 @@ temperature variable `tas` is also included for convenience in analysing carbon-
 feedbacks.
 
 The processed dataset is distributed through
-[Zenodo](https://doi.org/10.5281/zenodo.24366086).
+[Zenodo](https://doi.org/10.5281/zenodo.23114181).
 
 ## Quality Control and Corrections
 
@@ -331,7 +331,7 @@ make all
 
 Tang, G. (2026). *Processed CMIP6 Earth System Model Carbon–Nitrogen Cycle Data* [Data
 set]. Zenodo.
-[https://doi.org/10.5281/zenodo.24366086](https://doi.org/10.5281/zenodo.24366086).
+[https://doi.org/10.5281/zenodo.23114181](https://doi.org/10.5281/zenodo.23114181).
 
 ## License
 
