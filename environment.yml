@@ -12,6 +12,7 @@ dependencies:
   - h5py
   - cftime
   - dask
+  - multiprocess
   - bottleneck
   # notebook and plotting
   - notebook=6.5.7

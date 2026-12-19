@@ -16,28 +16,32 @@ The source code for data processing and preliminary plotting is provided as Jupy
 
 * **Prepare land area** (`000_get_land_area_related.ipynb`): Original CMIP6 model-specific grid-cell area (`areacella`) and land fraction (`sftlf`), together with the resulting land area (`areacella × sftlf`), are compiled into Python dictionaries for later use.
 
-* **Monthly-to-annual aggregation** (`001_process_to_annual_data.ipynb`): Original CMIP6 monthly data are processed to annual data.
+* **Monthly-to-annual aggregation** (`001_process_to_annual_gridded.ipynb`): Original CMIP6 monthly data are processed to annual gridded data, one variable at a time.
   * State variables are aggregated as annual means (e.g., annual mean `cLand` on grids).
   * Flux variables are aggregated as annual totals (e.g., annual total `npp` on grids).
   * The monthly-to-annual aggregation is **weighted by the number of days in each month, using the original calendar** provided in the monthly CMIP6 data.
-  * Flux variables originally reported in kg m-2 s-1 are converted to annual totals in kg m-2 yr-1.
+  * Flux variables originally reported in kg m-2 s-1 are converted to annual totals in kg m-2 yr-1; the original units are kept in the `original_units` attribute.
+  * **A year is kept only if all 12 months are available (at each grid cell); incomplete years are set to `NaN` and are not estimated or extrapolated.**
   * For idealised experiments, some models report years 001–150 or 101–250, while most models use 1850–2000. To make the experimental periods consistent, **model experimental years beginning with 001 or 101 are shifted so that the first year corresponds to 1850**.
 
-* **Annual global totals (land-integrated)** (`002_process_to_global_annual_data.ipynb`): The annual gridded data are combined with model-specific land area to obtain annual global land-integrated quantities.
+* **Annual global totals (land-integrated)** (`002_process_to_annual_global_total.ipynb`): The annual gridded data are combined with model-specific land area to obtain annual global land-integrated quantities.
   * In some cases, the model-specific `areacella`, `sftlf`, and variable datasets have slightly different `lat` and `lon` coordinate values, although they have the same spatial resolution. This is likely due to numerical precision. When using Xarray for calculations, the `lat` and `lon` coordinates must match exactly; otherwise, the results may be incorrect. Therefore, the `lat` and `lon` coordinates of the land-area data and gridded annual data are made consistent before global integration.
+  * `fNup` for NorESM2-LM 1pctCO2-bgc and 1pctCO2-rad is set to `NaN` (see Quality Control and Corrections).
   * Units for the annual global totals are: **GtC** and **GtC yr-1** for carbon pools and fluxes, respectively; **GtN** and **MtN yr-1** for nitrogen pools and fluxes, respectively.
 
-* **Plotting** (`003_plot_global_annual_data.ipynb`): Provides functions for plotting and visualising the annual global totals.
+* **Plotting** (`003_plot_annual_global_total.ipynb`): Plots the annual global totals by experiment and saves the figures. Shared plotting and saving functions are in `notebooks/utils.py`.
+
+The notebooks can be run in order with `make all` from the repository root (`make all OVERWRITE=1` regenerates existing outputs). Each notebook is saved with its outputs after running; `make 000` to `make 003` run a single notebook.
 
 ## Data Distribution
 
 These notebooks produce the datasets in the `processed` directory, which include three components:
 
-* **Land-area-related data** (`land_area_related/multiple pkl files`): Python dictionaries containing model-specific grid-cell area (`areacella`), land fraction (`sftlf`), and derived land area.
+* **Land-area-related data** (`land_area/multiple pkl files`): Python dictionaries containing model-specific grid-cell area (`areacella`), land fraction (`sftlf`), and derived land area.
 
-* **Annual gridded data** (`annual_data/multiple nc files`): CMIP6 carbon–nitrogen cycle variables processed from monthly to annual resolution on the original model grids.
+* **Annual gridded data** (`annual_gridded/multiple nc files`, named `<model>_<experiment>_<variant>_annual_gridded.nc`): CMIP6 carbon–nitrogen cycle variables processed from monthly to annual resolution on the original model grids.
 
-* **Annual global totals (land-integrated)** (`global_annual_data/CMIP6_ESM_carbon_nitrogen_cycle_outputs_global_annual_processed_by_Gang_Tang.nc`): Annual global land-integrated quantities derived from the gridded data using model-specific land area.
+* **Annual global totals (land-integrated)** (`annual_global_total/CMIP6_ESM_carbon_nitrogen_cycle_outputs_annual_global_total.nc`): Annual global land-integrated quantities derived from the gridded data using model-specific land area.
 
 The dataset includes carbon–nitrogen cycle variables from **17 ESMs** across the 1pctCO2 series of experiments, as well as historical and SSP scenarios. The surface air temperature variable `tas` is also included for convenience in analysing carbon-cycle feedbacks.
 
@@ -47,12 +51,8 @@ The processed dataset is distributed through [Zenodo](https://doi.org/10.5281/ze
 
 The resulting annual global totals were checked for anomalous values in key state and flux variables.
 
-* **Initial-year state-variable anomalies**
-    * Some experiments showed anomalous values in the first year, resulting in abrupt jumps between **1850 and 1851** or **2015 and 2016**.
-    * Initial-year anomalies exceeding the following thresholds were identified:
-        * **> 20 GtC** for carbon state variables
-        * **> 0.2 GtN** for nitrogen state variables
-    * The identified initial-year values were corrected using linear extrapolation from the following two years.
+* **Incomplete years**
+    * Because only years with all 12 months are retained, there are no initial-year jumps in the state variables, and no extrapolation correction is applied. Years with missing months are `NaN`, mostly the first or last year of a run (e.g., BCC-CSM2-MR 2000, TaiESM1 1850 or 2015, NorESM2-MM 2015).
 
 *  **NorESM2-LM `fNup`**
     *  The `fNup` flux in NorESM2-LM for the following experiments was found to have a substantially different magnitude from the other models:
@@ -189,15 +189,23 @@ To reproduce the products, obtain the original CMIP6 model output from the Earth
 Create and activate the Conda environment from the repository root:
 
 ```sh
-conda env create -f environment.yml
+make env
 conda activate cmip6cn
 ```
+
+(`make env` runs `conda env update -f environment.yml --prune`, which creates the environment if it does not exist. `conda env create -f environment.yml` also works.)
 
 Then launch Jupyter from the `notebooks/` directory. Run notebooks 000–002 in order to produce the data; notebook 003 is optional and plots the annual global totals:
 
 ```sh
 cd notebooks
 jupyter notebook
+```
+
+Alternatively, run all four notebooks in order from the repository root:
+
+```sh
+make all
 ```
 
 ## Author and Contact
