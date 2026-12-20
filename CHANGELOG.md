@@ -8,18 +8,21 @@
   - Replaced `001_process_to_annual_data.ipynb`, `002_process_to_global_annual_data.ipynb`
     and `003_plot_global_annual_data.ipynb` with `001_process_to_annual_gridded.ipynb`,
     `002_process_to_annual_global_total.ipynb`, and `003_plot_annual_global_total.ipynb`.
-    Essentially the same processing steps but with more modularity, better
-    flexibility, and clearer documentation. We identified the reason causing the
-    initial year jump in the previous data --- the timestamp of variables for the
-    same model-experiment-ensemble member could be different --- combining variables
-    led to problematic time axis and the subsequent annual integration and annual
-    global integration. The solution we implemented to fix the problem is to process
-    each variable independently into annual gridded data before combining all variables
-    into a single dataset. The annual gridded data is different from previous 
-    version for a few experiment–ensemble member combinations in 1850 or 2015. The 
-    annual global total data is very similar to the previous version because of the 
-    correction we applied before. Though the difference is relatively minor, we 
-    recommend users to use the new version of the dataset.
+    Essentially the same processing steps as in the previous version but with 
+    improved modularity, better flexibility, and clearer documentation. We 
+    identified two causes of the initial-year jumps in the previous data: (1) timestamps
+    of variables from the same model–experiment–ensemble member combination could 
+    differ, and (2) incomplete years containing only 11 months of data were included 
+    in the annual integration. These issues resulted in a problematic time axis and 
+    affected the subsequent annual and global integration. To address these issues, 
+    we now check that each year contains exactly 12 months of data, with one record 
+    per calendar month, and process each variable independently into annual gridded 
+    data before combining all variables into a single dataset. The annual gridded 
+    data differ from the previous version for a few model–experiment–ensemble member 
+    combinations in 1850 or 2015. However, the annual global totals remain very 
+    similar to those of the previous version because of the corrections we 
+    previously applied. Although the differences are relatively minor, we recommend 
+    that users use the new version of the dataset.
   - Added `notebooks/utils.py` with shared plotting and saving helpers.
   - Added `Makefile` to run notebooks in order (`make all`).
   - Added `CHANGELOG.md` to track changes and updates to the dataset and processing
