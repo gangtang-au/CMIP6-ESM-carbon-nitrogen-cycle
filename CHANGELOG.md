@@ -10,9 +10,9 @@
     `002_process_to_annual_global_total.ipynb`, and `003_plot_annual_global_total.ipynb`.
     Essentially the same processing steps as in the previous version but with 
     improved modularity, better flexibility, and clearer documentation. We 
-    identified two causes of the initial-year jumps in the previous data: (1) timestamps
+    identified two causes of the initial-year jumps in the previous data: 1) timestamps
     of variables from the same model–experiment–ensemble member combination could 
-    differ, and (2) incomplete years containing only 11 months of data were included 
+    differ, and 2) incomplete years containing only 11 months of data were included 
     in the annual integration. These issues resulted in a problematic time axis and 
     affected the subsequent annual and global integration. To address these issues, 
     we now check that each year contains exactly 12 months of data, with one record 
